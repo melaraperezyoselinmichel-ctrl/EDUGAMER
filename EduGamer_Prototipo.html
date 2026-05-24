@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduGamer — Prototipo para Adultos Mayores</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#2C1A0E;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+
+/* TOP BAR */
+.topbar{width:100%;background:#1A0A00;padding:12px 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #D4691E}
+.topbar-logo{display:flex;align-items:center;gap:10px}
+.logo-box{width:42px;height:42px;background:#D4691E;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#fff}
+.topbar-title{color:#fff;font-weight:700;font-size:17px}
+.topbar-sub{color:#FAE0C8;font-size:11px;margin-top:2px}
+.topbar-badge{background:#D4691E;color:#fff;padding:6px 16px;border-radius:999px;font-size:11px;font-weight:700}
+
+/* LAYOUT */
+.main{display:flex;gap:28px;padding:28px 24px;align-items:flex-start;max-width:1080px;width:100%}
+
+/* SIDEBAR */
+.sidebar{width:210px;flex-shrink:0}
+.sidebar-title{font-size:10px;font-weight:700;color:#FAE0C8;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.nav-btn{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid transparent;background:#3E1F08;color:#FAE0C8;font-size:11px;font-weight:500;cursor:pointer;text-align:left;margin-bottom:5px;display:flex;align-items:center;gap:8px;transition:all 0.15s}
+.nav-btn:hover{background:#5C2E0A;border-color:#D4691E}
+.nav-btn.active{background:#D4691E;color:#fff;border-color:#D4691E}
+.nav-num{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.flow-arrow{text-align:center;color:#D4691E;font-size:14px;margin:2px 0 2px 36px;opacity:0.6}
+.info-card{background:#3E1F08;border-radius:12px;border:1px solid #5C2E0A;padding:13px;margin-top:14px}
+.info-card h4{font-size:10px;color:#D4691E;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px}
+.info-card p{font-size:11px;color:#FAE0C8;line-height:1.6}
+.palette{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+.swatch{width:26px;height:26px;border-radius:6px}
+
+/* PHONE */
+.phone-area{flex:1;display:flex;flex-direction:column;align-items:center}
+.phone-wrap{position:relative}
+.phone{width:320px;background:#F0F0F0;border-radius:48px;border:10px solid #1A1A1A;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,0.5)}
+.notch{width:100px;height:28px;background:#1A1A1A;border-radius:0 0 18px 18px;margin:0 auto}
+.phone-side-btn{position:absolute;left:-16px;background:#1A1A1A;border-radius:3px}
+.screen{display:none;flex-direction:column;background:#FFF8F0;min-height:600px}
+.screen.active{display:flex}
+
+/* NAVIGATION */
+.screen-nav{display:flex;gap:10px;margin-top:16px;align-items:center}
+.snav-btn{width:40px;height:40px;border-radius:50%;border:2px solid #D4691E;background:#3E1F08;color:#D4691E;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s}
+.snav-btn:hover:not(:disabled){background:#D4691E;color:#fff}
+.snav-btn:disabled{opacity:0.3;cursor:default}
+.screen-indicator{font-size:12px;color:#FAE0C8;font-weight:600;padding:6px 16px;background:#3E1F08;border-radius:999px;border:1px solid #5C2E0A}
+
+/* DESC */
+.desc-area{background:#3E1F08;border-radius:14px;border:1px solid #5C2E0A;padding:16px;margin-top:14px;width:320px}
+.desc-label{font-size:10px;font-weight:700;color:#D4691E;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:4px}
+.desc-title{font-size:14px;font-weight:700;color:#fff;margin-bottom:5px}
+.desc-text{font-size:11px;color:#FAE0C8;line-height:1.7}
+
+/* ===================== SCREEN COMPONENTS ===================== */
+/* These are designed for adults 60+ — large text, big buttons, high contrast */
+
+.app-header{background:#D4691E;padding:18px 20px 14px;display:flex;align-items:center;gap:12px}
+.app-header .logo-sm{width:40px;height:40px;background:rgba(255,255,255,0.25);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:#fff;flex-shrink:0}
+.app-header .hname{font-size:18px;font-weight:900;color:#fff}
+.app-header .hsub{font-size:12px;color:rgba(255,255,255,0.85);margin-top:2px}
+
+/* BIG action button — primary */
+.big-action{width:calc(100% - 32px);margin:0 16px;padding:22px 16px;border-radius:20px;border:none;font-size:22px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;transition:transform 0.1s,box-shadow 0.1s}
+.big-action:active{transform:scale(0.97)}
+.btn-orange{background:#D4691E;color:#fff;box-shadow:0 6px 20px rgba(212,105,30,0.4)}
+.btn-green{background:#2E6B35;color:#fff;box-shadow:0 6px 20px rgba(46,107,53,0.4)}
+.btn-white{background:#fff;color:#D4691E;border:3px solid #D4691E}
+.btn-icon{font-size:28px}
+
+/* Menu grid — big tiles */
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}
+.menu-tile{background:#fff;border-radius:18px;border:3px solid #E8D5C0;padding:18px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;transition:all 0.15s;text-align:center}
+.menu-tile:hover{border-color:#D4691E;background:#FFF3E8;transform:scale(1.02)}
+.menu-tile.done{border-color:#2E6B35;background:#EAF3DE}
+.menu-tile.locked{opacity:0.45;cursor:not-allowed}
+.tile-icon{font-size:36px}
+.tile-label{font-size:14px;font-weight:800;color:#3E2005;line-height:1.3}
+.tile-sub{font-size:11px;color:#888;margin-top:-4px}
+.tile-check{font-size:16px;color:#2E6B35}
+
+/* Progress bar */
+.progress-section{padding:14px 16px 4px}
+.prog-label{font-size:15px;font-weight:700;color:#3E2005;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.prog-label span{font-size:22px;font-weight:900;color:#D4691E}
+.prog-bg{background:#E8D5C0;border-radius:999px;height:18px;overflow:hidden}
+.prog-fill{background:#D4691E;height:18px;border-radius:999px;transition:width 0.5s}
+.prog-msg{font-size:13px;color:#666;margin-top:6px;text-align:center}
+
+/* Question card */
+.question-card{margin:14px 16px 0;background:#3E2005;border-radius:20px;padding:18px}
+.q-number{font-size:12px;color:#FAE0C8;font-weight:700;text-transform:uppercase;margin-bottom:8px}
+.q-text{font-size:18px;font-weight:800;color:#fff;line-height:1.4}
+
+/* Answer options — HUGE, easy to tap */
+.options{padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.opt{padding:18px 20px;border-radius:16px;border:3px solid #E0D0C0;background:#fff;font-size:17px;font-weight:700;color:#3E2005;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;gap:12px}
+.opt:hover{border-color:#D4691E;background:#FFF3E8}
+.opt.correct{border-color:#2E6B35;background:#EAF3DE;color:#1A4A1E}
+.opt.wrong{border-color:#C0392B;background:#FDEDEC;color:#7B241C}
+.opt-letter{width:36px;height:36px;border-radius:50%;background:#E8D5C0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#3E2005;flex-shrink:0;transition:all 0.15s}
+.opt.correct .opt-letter{background:#2E6B35;color:#fff}
+.opt.wrong .opt-letter{background:#C0392B;color:#fff}
+
+/* Feedback box */
+.feedback{margin:0 16px;padding:18px 20px;border-radius:16px;font-size:16px;font-weight:700;line-height:1.5;display:none}
+.feedback.good{background:#EAF3DE;border:3px solid #2E6B35;color:#1A4A1E}
+.feedback.bad{background:#FDEDEC;border:3px solid #C0392B;color:#7B241C}
+
+/* Simulator */
+.sim-screen{margin:14px 16px 0;background:#2E6B35;border-radius:20px;padding:20px}
+.sim-label{font-size:13px;color:rgba(255,255,255,0.75);font-weight:600;margin-bottom:4px}
+.sim-balance{font-size:36px;font-weight:900;color:#fff;margin-bottom:4px}
+.sim-note{font-size:12px;color:rgba(255,255,255,0.65);background:rgba(0,0,0,0.2);padding:5px 10px;border-radius:8px;display:inline-block;margin-top:6px}
+.sim-row{display:flex;gap:10px;margin-top:12px}
+.sim-action{flex:1;background:rgba(255,255,255,0.2);border-radius:10px;padding:10px;text-align:center;font-size:13px;font-weight:700;color:#fff;cursor:pointer}
+.sim-action:hover{background:rgba(255,255,255,0.35)}
+
+/* Transfer form */
+.transfer-form{padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.form-label{font-size:15px;font-weight:800;color:#3E2005;margin-bottom:2px}
+.form-input{width:100%;padding:16px 18px;border-radius:14px;border:3px solid #E0D0C0;font-size:18px;font-weight:700;color:#3E2005;background:#fff;outline:none}
+.form-input:focus{border-color:#D4691E}
+.amount-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.amt-btn{padding:14px 8px;border-radius:12px;border:3px solid #E0D0C0;background:#fff;font-size:17px;font-weight:800;color:#3E2005;cursor:pointer;transition:all 0.15s;text-align:center}
+.amt-btn:hover,.amt-btn.selected{border-color:#D4691E;background:#FFF3E8;color:#D4691E}
+
+/* Warning box */
+.warning-box{margin:0 16px;background:#FFF8E1;border:3px solid #F39C12;border-radius:14px;padding:14px 16px}
+.warning-icon{font-size:24px;margin-bottom:4px}
+.warning-text{font-size:14px;font-weight:700;color:#7D4E00;line-height:1.5}
+
+/* Voice button */
+.voice-row{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 16px}
+.voice-btn{width:64px;height:64px;border-radius:50%;background:#D4691E;border:none;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;box-shadow:0 4px 16px rgba(212,105,30,0.4);transition:transform 0.1s}
+.voice-btn:active{transform:scale(0.94)}
+.voice-label{font-size:14px;color:#666;font-weight:600}
+
+/* Achievements */
+.level-card{margin:14px 16px 0;background:#3E2005;border-radius:20px;padding:18px;text-align:center}
+.level-emoji{font-size:48px;margin-bottom:6px}
+.level-name{font-size:20px;font-weight:900;color:#fff;margin-bottom:4px}
+.level-stars{font-size:28px;color:#F39C12;letter-spacing:4px;margin-bottom:6px}
+.level-xp{font-size:14px;color:#FAE0C8;margin-bottom:10px}
+.badges-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px}
+.badge-item{background:#fff;border-radius:14px;padding:12px 8px;text-align:center;border:3px solid #E8D5C0}
+.badge-item.unlocked{border-color:#D4691E;background:#FFF3E8}
+.badge-item.locked{opacity:0.35}
+.badge-emoji{font-size:28px}
+.badge-name{font-size:11px;font-weight:700;color:#3E2005;margin-top:5px;line-height:1.3}
+.streak-card{margin:0 16px;background:#EAF3DE;border-radius:16px;padding:14px;border:3px solid #2E6B35}
+.streak-title{font-size:15px;font-weight:800;color:#1A4A1E;margin-bottom:8px}
+.streak-days{display:flex;gap:6px}
+.day-box{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.day-done{background:#2E6B35;color:#fff}
+.day-todo{background:#C5E0C8;color:#5A8A5E}
+.streak-msg{font-size:13px;color:#2E6B35;font-weight:700;margin-top:8px}
+
+/* Bottom nav */
+.bottom-nav{border-top:3px solid #E8D5C0;background:#fff;display:flex;justify-content:space-around;padding:12px 0 10px}
+.bnav-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-width:60px}
+.bnav-icon{font-size:24px}
+.bnav-label{font-size:11px;font-weight:700;color:#aaa}
+.bnav-item.active .bnav-label{color:#D4691E}
+.bnav-item.active .bnav-icon{filter:none}
+
+/* Spacer */
+.spacer{flex:1}
+
+/* Success overlay */
+.success-overlay{background:#EAF3DE;border:4px solid #2E6B35;border-radius:20px;margin:14px 16px;padding:20px;text-align:center;display:none}
+.success-icon{font-size:52px}
+.success-title{font-size:22px;font-weight:900;color:#1A4A1E;margin:8px 0 4px}
+.success-msg{font-size:15px;color:#2E6B35;font-weight:600}
+.xp-badge{display:inline-block;background:#D4691E;color:#fff;font-size:16px;font-weight:900;padding:6px 18px;border-radius:999px;margin-top:10px}
+
+/* PAGE FOOTER */
+.page-footer{background:#1A0A00;color:#FAE0C8;text-align:center;padding:14px;font-size:11px;width:100%;margin-top:auto;border-top:2px solid #3E1F08}
+.page-footer strong{color:#D4691E}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="logo-box">EG</div>
+    <div>
+      <div class="topbar-title">EduGamer</div>
+      <div class="topbar-sub">Prototipo — Diseñado para Adultos Mayores 60+</div>
+    </div>
+  </div>
+  <div style="text-align:right">
+    <div class="topbar-badge">Alta Fidelidad · Alta Accesibilidad</div>
+    <div style="color:#FAE0C8;font-size:10px;margin-top:3px">UFG · Emprendimiento e Innovación 2026</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-title">Flujo de pantallas</div>
+    <button class="nav-btn active" id="nb0" onclick="goTo(0)"><span class="nav-num">1</span>Bienvenida</button>
+    <div class="flow-arrow">↓</div>
+    <button class="nav-btn" id="nb1" onclick="goTo(1)"><span class="nav-num">2</span>Mi nombre</button>
+    <div class="flow-arrow">↓</div>
+    <button class="nav-btn" id="nb2" onclick="goTo(2)"><span class="nav-num">3</span>Menú principal</button>
+    <div class="flow-arrow">↓</div>
+    <button class="nav-btn" id="nb3" onclick="goTo(3)"><span class="nav-num">4</span>Lección: pregunta</button>
+    <div class="flow-arrow">↓</div>
+    <button class="nav-btn" id="nb4" onclick="goTo(4)"><span class="nav-num">5</span>¡Muy bien!</button>
+    <div class="flow-arrow">↓</div>
+    <button class="nav-btn" id="nb5" onclick="goTo(5)"><span class="nav-num">6</span>Simulador</button>
+    <div class="flow-arrow">↓</div>
+    <button class="nav-btn" id="nb6" onclick="goTo(6)"><span class="nav-num">7</span>Transferencia</button>
+    <div class="flow-arrow">↓</div>
+    <button class="nav-btn" id="nb7" onclick="goTo(7)"><span class="nav-num">8</span>Mis logros</button>
+
+    <div class="info-card" style="margin-top:16px">
+      <h4>Diseño para 60+</h4>
+      <p>
+        ✔ Letras tamaño 17–22pt<br>
+        ✔ Botones de 60px+ de alto<br>
+        ✔ Una sola acción por pantalla<br>
+        ✔ Lenguaje cotidiano simple<br>
+        ✔ Alto contraste naranja/verde<br>
+        ✔ Asistencia por voz 🎤
+      </p>
+    </div>
+
+    <div class="info-card">
+      <h4>Paleta EduGamer</h4>
+      <div class="palette">
+        <div class="swatch" style="background:#D4691E" title="Naranja principal"></div>
+        <div class="swatch" style="background:#2E6B35" title="Verde acción correcta"></div>
+        <div class="swatch" style="background:#FFF8F0" title="Fondo cálido"></div>
+        <div class="swatch" style="background:#3E2005" title="Marrón texto"></div>
+        <div class="swatch" style="background:#F39C12" title="Amarillo alerta"></div>
+        <div class="swatch" style="background:#C0392B" title="Rojo error"></div>
+      </div>
+      <p style="margin-top:8px">Usa ← → para navegar</p>
+    </div>
+  </div>
+
+  <!-- PHONE -->
+  <div class="phone-area">
+    <div class="phone-wrap">
+      <div style="position:absolute;left:-16px;top:90px;width:6px;height:36px;background:#1A1A1A;border-radius:3px"></div>
+      <div style="position:absolute;left:-16px;top:136px;width:6px;height:36px;background:#1A1A1A;border-radius:3px"></div>
+      <div style="position:absolute;right:-16px;top:110px;width:6px;height:56px;background:#1A1A1A;border-radius:3px"></div>
+      <div class="phone">
+        <div class="notch"></div>
+
+        <!-- SCREEN 1: BIENVENIDA -->
+        <div class="screen active" id="sc0">
+          <div style="background:#D4691E;padding:28px 20px 24px;text-align:center">
+            <div style="width:80px;height:80px;background:rgba(255,255,255,0.2);border-radius:22px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:40px;font-weight:900;color:#fff">EG</div>
+            <div style="font-size:30px;font-weight:900;color:#fff">EduGamer</div>
+            <div style="font-size:15px;color:rgba(255,255,255,0.9);margin-top:4px">¡Aprende sin miedo!</div>
+          </div>
+          <div style="padding:22px 16px;display:flex;flex-direction:column;gap:14px;flex:1;justify-content:center">
+            <div style="background:#FFF3E8;border:3px solid #F5C99A;border-radius:18px;padding:18px 16px;text-align:center">
+              <div style="font-size:32px;margin-bottom:8px">👴👵</div>
+              <div style="font-size:17px;font-weight:800;color:#3E2005;line-height:1.4">Practique cómo usar<br>su teléfono y el banco</div>
+              <div style="font-size:14px;color:#8B5E3C;margin-top:6px">con dinero de práctica — nunca pierde nada real</div>
+            </div>
+            <button class="big-action btn-orange" onclick="goTo(1)">
+              <span class="btn-icon">▶</span> COMENZAR
+            </button>
+            <button class="big-action btn-white" style="font-size:18px">
+              <span style="font-size:22px">🔑</span> Ya tengo cuenta
+            </button>
+            <div class="voice-row">
+              <button class="voice-btn" title="Escuchar instrucciones">🎤</button>
+              <div class="voice-label">Toque aquí para<br>escuchar con voz</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN 2: MI NOMBRE -->
+        <div class="screen" id="sc1">
+          <div class="app-header">
+            <div class="logo-sm">EG</div>
+            <div><div class="hname">¿Cómo le llamo?</div><div class="hsub">Paso 1 de 3 — Solo tarda 1 minuto</div></div>
+          </div>
+          <div style="padding:18px 16px;flex:1;display:flex;flex-direction:column;gap:16px">
+            <div style="background:#FFF3E8;border-radius:16px;padding:16px;text-align:center">
+              <div style="font-size:28px;margin-bottom:6px">😊</div>
+              <div style="font-size:17px;font-weight:800;color:#3E2005">Escriba su nombre o apodo</div>
+              <div style="font-size:13px;color:#888;margin-top:4px">Para que la app lo salude</div>
+            </div>
+            <div>
+              <div class="form-label">Su nombre:</div>
+              <input class="form-input" type="text" placeholder="Ejemplo: Rosa, Abuela, Don Pedro" style="font-size:20px;padding:18px" id="userName" />
+            </div>
+            <div style="font-size:15px;font-weight:700;color:#3E2005">¿Cuántos años tiene?</div>
+            <div style="display:flex;gap:10px">
+              <button onclick="selectAge(this,'60-70')" style="flex:1;padding:16px 8px;border-radius:14px;border:3px solid #E0D0C0;background:#fff;font-size:17px;font-weight:800;color:#3E2005;cursor:pointer">60-70</button>
+              <button onclick="selectAge(this,'71-80')" style="flex:1;padding:16px 8px;border-radius:14px;border:3px solid #D4691E;background:#FFF3E8;font-size:17px;font-weight:800;color:#D4691E;cursor:pointer">71-80</button>
+              <button onclick="selectAge(this,'80+')" style="flex:1;padding:16px 8px;border-radius:14px;border:3px solid #E0D0C0;background:#fff;font-size:17px;font-weight:800;color:#3E2005;cursor:pointer">80+</button>
+            </div>
+            <div class="spacer"></div>
+            <button class="big-action btn-orange" onclick="goTo(2)">
+              CONTINUAR →
+            </button>
+          </div>
+        </div>
+
+        <!-- SCREEN 3: MENÚ PRINCIPAL -->
+        <div class="screen" id="sc2">
+          <div class="app-header" style="justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="logo-sm">EG</div>
+              <div><div class="hname">¡Hola, Rosa! 👋</div><div class="hsub">¿Qué quiere aprender hoy?</div></div>
+            </div>
+            <div style="background:rgba(255,255,255,0.25);border-radius:10px;padding:6px 10px;text-align:center">
+              <div style="font-size:18px;font-weight:900;color:#fff">340</div>
+              <div style="font-size:9px;color:rgba(255,255,255,0.85)">⭐ puntos</div>
+            </div>
+          </div>
+          <div class="progress-section">
+            <div class="prog-label">Progreso de hoy <span>68%</span></div>
+            <div class="prog-bg"><div class="prog-fill" style="width:68%"></div></div>
+            <div class="prog-msg">¡Muy bien! Ya completó 3 de 5 lecciones</div>
+          </div>
+          <div class="menu-grid">
+            <div class="menu-tile done" onclick="goTo(3)">
+              <span class="tile-icon">💳</span>
+              <div class="tile-label">¿Cómo veo<br>mi dinero?</div>
+              <span class="tile-check">✅ Completado</span>
+            </div>
+            <div class="menu-tile" onclick="goTo(3)">
+              <span class="tile-icon">🏦</span>
+              <div class="tile-label">¿Cómo pago<br>mis recibos?</div>
+              <div class="tile-sub">👆 Toque para empezar</div>
+            </div>
+            <div class="menu-tile" onclick="goTo(5)">
+              <span class="tile-icon">💸</span>
+              <div class="tile-label">Practicar<br>transferencia</div>
+              <div class="tile-sub">Sin dinero real</div>
+            </div>
+            <div class="menu-tile locked">
+              <span class="tile-icon">🛡️</span>
+              <div class="tile-label">¿Cómo evitar<br>estafas?</div>
+              <div class="tile-sub">🔒 Próxima lección</div>
+            </div>
+          </div>
+          <div class="warning-box" style="margin-top:4px">
+            <div class="warning-icon">💡</div>
+            <div class="warning-text">Consejo del día: Nadie del banco le pedirá su clave por WhatsApp. Si le piden eso, ¡es una estafa!</div>
+          </div>
+          <div class="bottom-nav">
+            <div class="bnav-item active" onclick="goTo(2)"><span class="bnav-icon">🏠</span><span class="bnav-label">Inicio</span></div>
+            <div class="bnav-item" onclick="goTo(3)"><span class="bnav-icon">📖</span><span class="bnav-label">Lecciones</span></div>
+            <div class="bnav-item" onclick="goTo(5)"><span class="bnav-icon">🏦</span><span class="bnav-label">Practicar</span></div>
+            <div class="bnav-item" onclick="goTo(7)"><span class="bnav-icon">⭐</span><span class="bnav-label">Mis logros</span></div>
+          </div>
+        </div>
+
+        <!-- SCREEN 4: LECCIÓN — PREGUNTA -->
+        <div class="screen" id="sc3">
+          <div class="app-header">
+            <span style="font-size:22px;color:#fff;cursor:pointer" onclick="goTo(2)">←</span>
+            <div style="margin-left:10px"><div class="hname">Lección: Mi dinero</div><div class="hsub">Pregunta 2 de 4 — ¡Casi termina!</div></div>
+          </div>
+          <div style="padding:8px 16px 0">
+            <div style="font-size:13px;font-weight:700;color:#888;margin-bottom:4px;display:flex;justify-content:space-between"><span>Progreso</span><span>50%</span></div>
+            <div class="prog-bg" style="height:14px"><div class="prog-fill" style="width:50%;height:14px"></div></div>
+          </div>
+          <div class="question-card">
+            <div class="q-number">📱 OBSERVE LA PANTALLA DEL BANCO:</div>
+            <div style="background:#2E6B35;border-radius:12px;padding:14px;margin:10px 0">
+              <div style="font-size:12px;color:rgba(255,255,255,0.75)">Saldo disponible</div>
+              <div style="font-size:28px;font-weight:900;color:#fff">$1,250.00</div>
+            </div>
+            <div class="q-text">¿Qué significa<br>"Saldo disponible"?</div>
+          </div>
+          <div class="options" id="opts3">
+            <div class="opt" onclick="answerQ(this,false,'sc3')"><span class="opt-letter">A</span>El dinero que le debo al banco</div>
+            <div class="opt" onclick="answerQ(this,true,'sc3')"><span class="opt-letter">B</span>El dinero que puedo usar ahora</div>
+            <div class="opt" onclick="answerQ(this,false,'sc3')"><span class="opt-letter">C</span>El dinero que alguien me debe</div>
+          </div>
+          <div class="feedback good" id="fb3">✅ ¡Correcto! El saldo disponible es el dinero que puede usar en este momento. ¡Ganó 10 ⭐ puntos!</div>
+          <div class="spacer"></div>
+          <div style="padding:12px 16px">
+            <button class="big-action btn-orange" id="next3" style="display:none" onclick="goTo(4)">SIGUIENTE →</button>
+          </div>
+          <div class="voice-row" style="padding-bottom:12px">
+            <button class="voice-btn">🔊</button>
+            <div class="voice-label">Toque para escuchar<br>la pregunta en voz alta</div>
+          </div>
+        </div>
+
+        <!-- SCREEN 5: ¡MUY BIEN! -->
+        <div class="screen" id="sc4">
+          <div class="app-header" style="justify-content:center;text-align:center">
+            <div><div class="hname" style="font-size:22px">¡Muy bien, Rosa! 🎉</div><div class="hsub">Terminó la lección</div></div>
+          </div>
+          <div style="padding:18px 16px;display:flex;flex-direction:column;gap:14px;align-items:center">
+            <div style="text-align:center;background:#EAF3DE;border-radius:20px;padding:22px;width:100%;border:3px solid #2E6B35">
+              <div style="font-size:52px">🏆</div>
+              <div style="font-size:24px;font-weight:900;color:#1A4A1E;margin:8px 0">¡Lección completada!</div>
+              <div style="font-size:17px;color:#2E6B35;font-weight:700">Aprendió qué es el saldo disponible</div>
+            </div>
+            <div style="display:flex;gap:12px;width:100%">
+              <div style="flex:1;background:#FFF3E8;border-radius:16px;padding:14px;text-align:center;border:3px solid #F5C99A">
+                <div style="font-size:28px;font-weight:900;color:#D4691E">+10</div>
+                <div style="font-size:13px;font-weight:700;color:#8B5E3C">⭐ puntos ganados</div>
+              </div>
+              <div style="flex:1;background:#FFF3E8;border-radius:16px;padding:14px;text-align:center;border:3px solid #F5C99A">
+                <div style="font-size:28px;font-weight:900;color:#D4691E">2/4</div>
+                <div style="font-size:13px;font-weight:700;color:#8B5E3C">respuestas correctas</div>
+              </div>
+            </div>
+            <button class="big-action btn-orange" onclick="goTo(5)">
+              <span class="btn-icon">▶</span> SIGUIENTE LECCIÓN
+            </button>
+            <button class="big-action btn-white" onclick="goTo(2)" style="font-size:17px">
+              🏠 Volver al inicio
+            </button>
+          </div>
+        </div>
+
+        <!-- SCREEN 6: SIMULADOR -->
+        <div class="screen" id="sc5">
+          <div class="app-header">
+            <span style="font-size:22px;color:#fff;cursor:pointer" onclick="goTo(2)">←</span>
+            <div style="margin-left:10px"><div class="hname">Simulador bancario</div><div class="hsub">Este dinero NO es real — practique sin miedo</div></div>
+          </div>
+          <div class="sim-screen">
+            <div class="sim-label">💰 Su dinero de práctica</div>
+            <div class="sim-balance">$500.00</div>
+            <div class="sim-note">⚠ Este es dinero de práctica. No es real.</div>
+            <div class="sim-row">
+              <div class="sim-action" onclick="goTo(6)">💸 Transferir</div>
+              <div class="sim-action">🧾 Pagar recibo</div>
+              <div class="sim-action">📋 Ver historial</div>
+            </div>
+          </div>
+          <div style="padding:14px 16px">
+            <div style="font-size:18px;font-weight:900;color:#3E2005;margin-bottom:10px">¿Qué quiere hacer?</div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <button class="big-action btn-green" onclick="goTo(6)" style="font-size:18px">
+                💸 Enviar dinero a alguien
+              </button>
+              <button class="big-action" style="background:#F5C99A;color:#3E2005;font-size:18px;box-shadow:none">
+                🧾 Pagar un recibo de agua o luz
+              </button>
+            </div>
+          </div>
+          <div class="warning-box">
+            <div class="warning-icon">🛡️</div>
+            <div class="warning-text">Recuerde: Todo aquí es práctica. No puede perder dinero real. ¡Experimente con confianza!</div>
+          </div>
+          <div class="bottom-nav">
+            <div class="bnav-item" onclick="goTo(2)"><span class="bnav-icon">🏠</span><span class="bnav-label">Inicio</span></div>
+            <div class="bnav-item" onclick="goTo(3)"><span class="bnav-icon">📖</span><span class="bnav-label">Lecciones</span></div>
+            <div class="bnav-item active"><span class="bnav-icon">🏦</span><span class="bnav-label">Practicar</span></div>
+            <div class="bnav-item" onclick="goTo(7)"><span class="bnav-icon">⭐</span><span class="bnav-label">Mis logros</span></div>
+          </div>
+        </div>
+
+        <!-- SCREEN 7: TRANSFERENCIA -->
+        <div class="screen" id="sc6">
+          <div class="app-header">
+            <span style="font-size:22px;color:#fff;cursor:pointer" onclick="goTo(5)">←</span>
+            <div style="margin-left:10px"><div class="hname">Enviar dinero</div><div class="hsub">Paso 1 de 2 — Práctica con dinero virtual</div></div>
+          </div>
+          <div class="transfer-form">
+            <div>
+              <div class="form-label">👤 ¿A quién le envía?</div>
+              <input class="form-input" type="text" placeholder="Nombre del familiar..." style="font-size:18px" />
+            </div>
+            <div>
+              <div class="form-label">💵 ¿Cuánto dinero envía?</div>
+              <div class="amount-grid">
+                <button class="amt-btn" onclick="selectAmt(this,'$10.00')">$10</button>
+                <button class="amt-btn" onclick="selectAmt(this,'$25.00')">$25</button>
+                <button class="amt-btn selected" onclick="selectAmt(this,'$50.00')">$50</button>
+                <button class="amt-btn" onclick="selectAmt(this,'$100.00')">$100</button>
+                <button class="amt-btn" onclick="selectAmt(this,'$200.00')">$200</button>
+                <button class="amt-btn" onclick="selectAmt(this,'otro')">Otro</button>
+              </div>
+              <div style="background:#FFF3E8;border:3px solid #D4691E;border-radius:14px;padding:14px;text-align:center;margin-top:8px">
+                <div style="font-size:13px;color:#888;font-weight:700">Monto seleccionado:</div>
+                <div style="font-size:30px;font-weight:900;color:#D4691E" id="amtDisplay">$50.00</div>
+              </div>
+            </div>
+          </div>
+          <div class="warning-box" style="margin:0 16px">
+            <div class="warning-icon">⚠️</div>
+            <div class="warning-text">Siempre verifique el nombre antes de enviar. En la vida real no hay forma de recuperar dinero enviado por error.</div>
+          </div>
+          <div style="padding:12px 16px">
+            <button class="big-action btn-green" onclick="showSuccess()">
+              ✅ CONFIRMAR ENVÍO
+            </button>
+          </div>
+          <div class="success-overlay" id="successBox">
+            <div class="success-icon">✅</div>
+            <div class="success-title">¡Envío completado!</div>
+            <div class="success-msg">Envió $50.00 de práctica exitosamente.<br>En la vida real funciona igual.</div>
+            <div class="xp-badge">+15 ⭐ puntos ganados</div>
+            <button class="big-action btn-orange" style="margin-top:14px" onclick="goTo(7)">VER MIS LOGROS →</button>
+          </div>
+        </div>
+
+        <!-- SCREEN 8: MIS LOGROS -->
+        <div class="screen" id="sc7">
+          <div class="app-header">
+            <div class="logo-sm">EG</div>
+            <div style="margin-left:8px"><div class="hname">Mis logros</div><div class="hsub">Rosa Margarita — ¡Qué orgullosa!</div></div>
+          </div>
+          <div class="level-card">
+            <div class="level-emoji">🏆</div>
+            <div class="level-name">Nivel 2 — Exploradora Digital</div>
+            <div class="level-stars">★★★☆☆</div>
+            <div class="level-xp">340 de 500 puntos para el siguiente nivel</div>
+            <div class="prog-bg" style="height:16px;background:rgba(255,255,255,0.2)">
+              <div class="prog-fill" style="width:68%;height:16px;background:#F39C12"></div>
+            </div>
+          </div>
+          <div style="padding:12px 16px 4px;font-size:16px;font-weight:900;color:#3E2005">Mis medallas:</div>
+          <div class="badges-grid">
+            <div class="badge-item unlocked"><div class="badge-emoji">🎯</div><div class="badge-name">Primera lección</div></div>
+            <div class="badge-item unlocked"><div class="badge-emoji">💳</div><div class="badge-name">Vi mi saldo</div></div>
+            <div class="badge-item unlocked"><div class="badge-emoji">🛡️</div><div class="badge-name">Anti-estafas</div></div>
+            <div class="badge-item locked"><div class="badge-emoji">🏦</div><div class="badge-name">Transferencia</div></div>
+            <div class="badge-item locked"><div class="badge-emoji">⭐</div><div class="badge-name">Nivel 3</div></div>
+            <div class="badge-item locked"><div class="badge-emoji">👨‍👩‍👧</div><div class="badge-name">Familia digital</div></div>
+          </div>
+          <div class="streak-card">
+            <div class="streak-title">🔥 Días que practicó esta semana:</div>
+            <div class="streak-days">
+              <div class="day-box day-done">L</div>
+              <div class="day-box day-done">M</div>
+              <div class="day-box day-done">X</div>
+              <div class="day-box day-done">J</div>
+              <div class="day-box day-todo">V</div>
+              <div class="day-box day-todo">S</div>
+              <div class="day-box day-todo">D</div>
+            </div>
+            <div class="streak-msg">✅ 4 días seguidos — ¡Siga así, Rosa!</div>
+          </div>
+          <div style="padding:12px 16px">
+            <button class="big-action btn-orange" onclick="goTo(2)">🏠 VOLVER AL INICIO</button>
+          </div>
+          <div class="bottom-nav">
+            <div class="bnav-item" onclick="goTo(2)"><span class="bnav-icon">🏠</span><span class="bnav-label">Inicio</span></div>
+            <div class="bnav-item" onclick="goTo(3)"><span class="bnav-icon">📖</span><span class="bnav-label">Lecciones</span></div>
+            <div class="bnav-item" onclick="goTo(5)"><span class="bnav-icon">🏦</span><span class="bnav-label">Practicar</span></div>
+            <div class="bnav-item active"><span class="bnav-icon">⭐</span><span class="bnav-label">Mis logros</span></div>
+          </div>
+        </div>
+
+      </div><!-- /phone -->
+    </div><!-- /phone-wrap -->
+
+    <div class="screen-nav">
+      <button class="snav-btn" id="btnPrev" onclick="prevScreen()" title="Anterior">&#8592;</button>
+      <div class="screen-indicator" id="screenInd">Pantalla 1 de 8</div>
+      <button class="snav-btn" id="btnNext" onclick="nextScreen()" title="Siguiente">&#8594;</button>
+    </div>
+
+    <div class="desc-area">
+      <div class="desc-label" id="descLabel">Pantalla 1</div>
+      <div class="desc-title" id="descTitle">Bienvenida</div>
+      <div class="desc-text" id="descText">Pantalla de entrada con lenguaje simple y familiar. Botones enormes, un solo objetivo por pantalla. El adulto mayor sabe exactamente qué hacer.</div>
+    </div>
+  </div>
+</div>
+
+<div class="page-footer">
+  <strong>EduGamer</strong> — Diseñado para adultos mayores 60+ &nbsp;·&nbsp;
+  Letras grandes · Botones enormes · Sin tecnicismos · Asistencia por voz &nbsp;·&nbsp;
+  <strong>UFG · Emprendimiento e Innovación 2026</strong>
+</div>
+
+<script>
+const SCREENS = [
+  { label:'Pantalla 1', title:'Bienvenida', text:'Pantalla de entrada con lenguaje simple y familiar. Botones enormes, un solo objetivo. El adulto mayor sabe exactamente qué tocar.' },
+  { label:'Pantalla 2', title:'Mi nombre', text:'Configuración en 3 preguntas muy simples. Texto enorme, opciones de edad visibles. Sin formularios complicados.' },
+  { label:'Pantalla 3', title:'Menú principal', text:'4 módulos en tarjetas grandes con iconos y lenguaje cotidiano: "¿Cómo veo mi dinero?" no "Consultar saldo". Barra de progreso motivadora.' },
+  { label:'Pantalla 4', title:'Lección: pregunta', text:'Una sola pregunta por pantalla. Opciones con letras grandes (A, B, C) fáciles de leer. Botón de voz visible. Sin presión de tiempo.' },
+  { label:'Pantalla 5', title:'¡Muy bien!', text:'Pantalla de celebración con refuerzo positivo inmediato. El adulto mayor siente que logró algo. Puntos y medallas visibles.' },
+  { label:'Pantalla 6', title:'Simulador bancario', text:'Pantalla principal del banco con dinero de práctica. Texto grande aclarando que NO es dinero real. Tres acciones visibles con iconos.' },
+  { label:'Pantalla 7', title:'Transferencia', text:'Formulario de una sola acción. Montos pre-seleccionados para evitar teclear números. Confirmación visual del monto elegido.' },
+  { label:'Pantalla 8', title:'Mis logros', text:'Nivel, medallas y racha de práctica. Lenguaje motivador y personal. El sistema celebra cada pequeño logro del adulto mayor.' },
+];
+
+let current = 0;
+
+function goTo(n) {
+  document.getElementById('sc'+current).classList.remove('active');
+  document.getElementById('nb'+current).classList.remove('active');
+  current = n;
+  document.getElementById('sc'+current).classList.add('active');
+  document.getElementById('nb'+current).classList.add('active');
+  document.getElementById('screenInd').textContent = 'Pantalla '+(current+1)+' de 8';
+  document.getElementById('descLabel').textContent = SCREENS[current].label;
+  document.getElementById('descTitle').textContent = SCREENS[current].title;
+  document.getElementById('descText').textContent = SCREENS[current].text;
+  document.getElementById('btnPrev').disabled = current === 0;
+  document.getElementById('btnNext').disabled = current === 7;
+  // reset lesson
+  if(n===3){
+    document.querySelectorAll('#opts3 .opt').forEach(o=>{ o.className='opt'; o.style.pointerEvents=''; });
+    document.getElementById('fb3').style.display='none';
+    const nb = document.getElementById('next3');
+    if(nb) nb.style.display='none';
+  }
+  if(n===6){ document.getElementById('successBox').style.display='none'; }
+}
+
+function prevScreen(){ if(current>0) goTo(current-1); }
+function nextScreen(){ if(current<7) goTo(current+1); }
+
+function answerQ(el, correct, scId) {
+  const opts = document.querySelectorAll('#opts'+scId.replace('sc','')+' .opt');
+  opts.forEach(o=>o.style.pointerEvents='none');
+  el.classList.add(correct?'correct':'wrong');
+  const fb = document.getElementById('fb'+scId.replace('sc',''));
+  if(fb){ fb.className='feedback '+(correct?'good':'bad'); fb.style.display='block'; }
+  const nb = document.getElementById('next'+scId.replace('sc',''));
+  if(nb) nb.style.display='flex';
+}
+
+function selectAge(el, val) {
+  document.querySelectorAll('#sc1 button').forEach(b=>{ b.style.borderColor='#E0D0C0'; b.style.background='#fff'; b.style.color='#3E2005'; });
+  el.style.borderColor='#D4691E'; el.style.background='#FFF3E8'; el.style.color='#D4691E';
+}
+
+function selectAmt(el, val) {
+  document.querySelectorAll('.amt-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('amtDisplay').textContent = val==='otro' ? 'Ingrese monto' : val;
+}
+
+function showSuccess() {
+  document.getElementById('successBox').style.display='block';
+  document.getElementById('successBox').scrollIntoView({behavior:'smooth'});
+}
+
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight') nextScreen();
+  if(e.key==='ArrowLeft') prevScreen();
+});
+
+goTo(0);
+</script>
+</body>
+</html>
